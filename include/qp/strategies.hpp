@@ -1,13 +1,14 @@
 #pragma once
 #include <cstdint>
+#include <vector>
 
 #include "qp/simulator.hpp"
 
 namespace qp {
 
 // Buys `child_shares` per slice: posts at the best bid, and at the end of the
-// slice cancels and crosses the spread for whatever is left. Child orders do
-// not depend on earlier fills, so both fill models see the same posted orders.
+// slice cancels and crosses the spread for whatever is left. Child orders never
+// depend on earlier fills, so both fill models see exactly the same ones.
 class Twap : public Strategy {
  public:
   struct Config {
@@ -23,8 +24,8 @@ class Twap : public Strategy {
   Config cfg_;
   std::uint64_t next_slice_ = 0;
   std::uint32_t started_ = 0;
-  std::uint64_t resting_ = 0;  // id of the current child, 0 if none
-  bool cancelling_ = false;
+  std::uint64_t resting_ = 0;           // id of the current child, 0 if none
+  std::vector<std::uint64_t> closing_;  // children whose cancel is in flight
 };
 
 // Keeps one order at the best bid and one at the best ask, requotes when the

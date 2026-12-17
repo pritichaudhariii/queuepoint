@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -219,7 +220,8 @@ int cmd_bench(Args& a) {
 }
 
 struct Outcome {
-  std::uint64_t posted = 0, passive = 0, orders = 0;
+  std::uint64_t posted = 0, passive = 0;
+  std::vector<std::array<std::uint64_t, 3>> rested;  // queue arrival, price, shares
   double value = 0;  // TWAP: average buy price; market maker: P&L
   double rate() const { return posted == 0 ? 0 : 100.0 * double(passive) / double(posted); }
 };
@@ -228,7 +230,7 @@ Outcome summarize(const Simulator& sim) {
   Outcome out;
   for (const SimOrder& o : sim.orders()) {
     if (o.arrival_seq == 0) continue;  // never rested: crossed, or still in flight
-    ++out.orders;
+    out.rested.push_back({o.arrival_seq, o.price, o.shares - o.aggressive});
     out.posted += o.shares - o.aggressive;
     out.passive += o.passive;
   }
@@ -282,7 +284,7 @@ int cmd_fills(Args& a) {
     const Outcome tt = run_twap(data, cfg, slice_ms), mt = run_mm(data, cfg);
     cfg.model = FillModel::Queue;
     const Outcome tq = run_twap(data, cfg, slice_ms), mq = run_mm(data, cfg);
-    if (tt.orders != tq.orders || tt.posted != tq.posted) {
+    if (tt.rested != tq.rested) {
       throw std::logic_error("TWAP posted different orders under the two models");
     }
     std::printf("%4llu  %6.1f  %6.1f  %9.4f  %9.4f      %6.1f  %6.1f  %10.2f %10.2f\n",

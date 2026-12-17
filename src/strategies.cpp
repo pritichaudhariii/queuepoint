@@ -6,19 +6,21 @@ namespace qp {
 
 void Twap::on_market(Simulator& sim) {
   if (next_slice_ == 0) next_slice_ = sim.now() + cfg_.warmup_ns;
-  if (sim.now() >= next_slice_ && resting_ != 0 && !cancelling_) {
+  // Cross for the remainder only once the cancel is confirmed, or a fill that
+  // races the cancel would be bought twice.
+  std::erase_if(closing_, [&](std::uint64_t id) {
+    if (!sim.order(id).done) return false;
+    const std::uint32_t left = sim.order(id).left();
+    if (left > 0) sim.submit(Side::Buy, std::numeric_limits<std::uint32_t>::max(), left, true);
+    return true;
+  });
+  if (sim.now() < next_slice_) return;
+  if (resting_ != 0) {
     sim.cancel(resting_);
-    cancelling_ = true;
-  }
-  if (resting_ != 0 && sim.order(resting_).done) {
-    const SimOrder done = sim.order(resting_);  // copy: submit() may reallocate
-    if (done.left() > 0) {
-      sim.submit(Side::Buy, std::numeric_limits<std::uint32_t>::max(), done.left(), true);
-    }
+    closing_.push_back(resting_);
     resting_ = 0;
-    cancelling_ = false;
   }
-  if (sim.now() < next_slice_ || resting_ != 0 || started_ == cfg_.slices) return;
+  if (started_ == cfg_.slices) return;
   const Level* bid = sim.books().best(sim.locate(), Side::Buy);
   if (bid == nullptr) return;
   resting_ = sim.submit(Side::Buy, bid->price, cfg_.child_shares);
