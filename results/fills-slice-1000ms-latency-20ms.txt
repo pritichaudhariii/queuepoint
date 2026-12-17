@@ -1,0 +1,18 @@
+synthetic flow, 300000 messages per seed, 1 symbol, latency 20000 us, TWAP slice 1000 ms
+fill rate = shares filled while resting / shares that rested
+
+      TWAP fill rate %   TWAP avg buy price   maker fill rate %   maker P&L $ (no fees)
+seed   touch   queue     touch      queue       touch   queue       touch      queue
+   1    89.0    33.3    99.9851    99.9928        88.5    59.2     1820.00     -22.50
+   2    89.0    35.7   100.0470   100.0544        87.7    56.8     1819.50      76.00
+   3    91.0    34.0   100.0862   100.0937        87.7    57.6     1460.50    -277.50
+   4    87.0    33.0    99.8972    99.9038        87.7    57.2     1704.50      20.00
+   5    94.0    37.0   100.0058   100.0128        87.7    57.3     1524.50     -95.00
+   6    97.0    32.0   100.0227   100.0318        88.9    59.2     1861.00     101.50
+   7    92.0    34.3    99.9394    99.9460        88.2    58.0     1490.00      60.50
+   8    90.9    36.4    99.9577    99.9645        88.8    57.7     1338.50     173.00
+   9    92.0    26.4   100.0009   100.0096        87.5    56.8     1800.50     -87.00
+  10    90.0    33.0   100.0002   100.0078        87.8    58.2     1541.00     110.50
+
+median fill rate: TWAP 91.0% touch, 33.7% queue; maker 87.8% touch, 57.7% queue
+touch model overstates the fill rate on every seed

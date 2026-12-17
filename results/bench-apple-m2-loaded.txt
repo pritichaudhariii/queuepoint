@@ -1,0 +1,10 @@
+synthetic flow: 6000101 messages, 100 symbols, 185.9 MB, 500182 orders open at the end
+one thread, 9 repetitions, million messages per second
+
+                                     median      min      max
+parse only                            51.93     9.14    69.58
+parse + books, unordered_map           3.87     1.69     6.08
+parse + books, open addressing         7.42     1.28    12.22
+
+speedup (ratio of medians): 1.92x
+final books identical with both maps, no message rejected
