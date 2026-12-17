@@ -5,6 +5,8 @@ and simulates trading strategies against them. **All data here is synthetic**: a
 generator writes order flow in the ITCH 5.0 binary format. The parser follows the published
 field layout but has not been run on a real Nasdaq day, and every fill is simulated.
 
+![Million messages per second: Apple M2 5.7 to 12.8, Linux CI runner 4.6 to 7.3 with open addressing](docs/results.svg)
+
 ## Two problems, measured
 
 **1. Fill-on-touch overstates fills.** The easy way to backtest a resting order is to fill it
