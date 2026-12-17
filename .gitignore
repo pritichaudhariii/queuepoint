@@ -1,0 +1,3 @@
+build*/
+*.itch
+.DS_Store
