@@ -109,7 +109,9 @@ TYPED_TEST(BookTest, MatchesReferenceOnGeneratedFlow) {
     expect_same(books, ref, m.locate);
     const Level* bid = books.best(m.locate, Side::Buy);
     const Level* ask = books.best(m.locate, Side::Sell);
-    if (bid != nullptr && ask != nullptr) ASSERT_LT(bid->price, ask->price) << "crossed book";
+    if (bid != nullptr && ask != nullptr) {
+      ASSERT_LT(bid->price, ask->price) << "crossed book";
+    }
   }
   EXPECT_EQ(seen.size(), 10u) << "the generator should emit every supported type";
 }

@@ -28,7 +28,9 @@ TEST(OrderMap, FlatMatchesUnorderedMapUnderRandomOperations) {
         const auto* a = actual.find(k);
         const auto* e = expected.find(k);
         ASSERT_EQ(a == nullptr, e == nullptr) << "seed " << seed << " key " << k;
-        if (a != nullptr) ASSERT_EQ(*a, *e);
+        if (a != nullptr) {
+          ASSERT_EQ(*a, *e);
+        }
       }
     }
   }
@@ -39,7 +41,9 @@ TEST(OrderMap, ChurnDoesNotGrowTheTable) {
   const std::size_t capacity = m.capacity();
   for (std::uint64_t k = 1; k <= 200'000; ++k) {
     ASSERT_TRUE(m.insert(k, 1));
-    if (k > 1'000) ASSERT_TRUE(m.erase(k - 1'000));
+    if (k > 1'000) {
+      ASSERT_TRUE(m.erase(k - 1'000));
+    }
   }
   EXPECT_EQ(m.size(), 1'000u);
   EXPECT_EQ(m.capacity(), capacity);
