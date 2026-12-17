@@ -42,7 +42,12 @@ That is 2.23x on an Apple M2 (8 GB, macOS, Apple clang 21, `-O3`), 6.0 million m
 100 symbols, about 500,000 resting orders, 11 repetitions with the map order alternated. Both
 maps get the same capacity up front and end with identical books. The laptop was shared with
 other jobs; a run under heavier load gave 1.92x at lower absolute speeds
-(`results/bench-apple-m2-loaded.txt`). Compare the ratio, not the absolute numbers.
+(`results/bench-apple-m2-loaded.txt`).
+
+The gain is smaller elsewhere. On a GitHub Actions Linux runner (GCC 15) the same flow went from
+4.58 to 7.30 million messages/s, 1.59x over 5 repetitions (`results/bench-linux-ci.txt`), and with
+200,000 resting orders instead of 500,000 a CI run gave only 1.17x: probably because
+a smaller map misses cache less.
 
 ## Run it
 
@@ -122,7 +127,7 @@ on every seed, if the two maps produce different books, or if open addressing is
 - Trades against hidden orders (P) are parsed but do not fill anything. There are no auctions,
   halts, broken trades or other venues.
 - No hardware-counter profile. The claim about lookups rests on the swap above: changing only
-  the map removed about 55% of the time per message.
-- Throughput was measured on macOS only. Linux is covered by CI, for correctness and direction.
+  the map removed about 55% of the time per message on the M2.
+- The Linux figures come from a shared virtual machine, not dedicated hardware.
 
 MIT licensed.

@@ -1,0 +1,13 @@
+GitHub Actions ubuntu-26.04 runner, GCC 15.2.0, run 49987032918
+command: queuepoint bench --check --messages 6000000 --live 5000 --reps 5
+
+synthetic flow: 6000101 messages, 100 symbols, 185.9 MB, 500182 orders open at the end
+one thread, 5 repetitions, million messages per second
+
+                                     median      min      max
+parse only                            68.94    67.87    69.90
+parse + books, unordered_map           4.58     3.02     5.07
+parse + books, open addressing         7.30     6.67     7.68
+
+speedup (ratio of medians): 1.59x
+final books identical with both maps, no message rejected
