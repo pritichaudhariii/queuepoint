@@ -1,0 +1,26 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests with ASan and UBSan
+        run: |
+          cmake -B build-san -DCMAKE_BUILD_TYPE=Debug -DQP_SANITIZE=ON
+          cmake --build build-san -j "$(nproc)"
+          ctest --test-dir build-san -j "$(nproc)" --output-on-failure
+  experiments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Release build
+        run: |
+          cmake -B build -DQP_TESTS=OFF
+          cmake --build build -j "$(nproc)"
+      - name: Fill models (fails unless touch overstates fills on every seed)
+        run: ./build/queuepoint fills --check
+      - name: Order maps (fails unless books match and open addressing is faster)
+        run: ./build/queuepoint bench --check
